@@ -24,9 +24,10 @@ def _fit(args: argparse.Namespace) -> dict[str, pd.DataFrame]:
         annual, comparisons = analyze_events(data)
         return {"events": annual, "contrasts": comparisons}
 
-    from .flows import analyze_flows, flow_totals, reported_rank_check
+    from .flows import analyze_flows, flow_totals, investment_counts, reported_rank_check
 
     return {
+        "investment": investment_counts(data),
         "flows": analyze_flows(data),
         "totals": flow_totals(data),
         "rank": reported_rank_check(data),

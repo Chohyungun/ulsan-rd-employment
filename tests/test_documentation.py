@@ -20,6 +20,7 @@ def test_relative_links():
 def test_release_columns():
     schemas = {
         "events": "program event_time n_treated estimate lower upper",
+        "investment": "group n_firms n_obs with_entry grew entry_and_growth",
         "contrasts": "program baseline estimate lower upper",
         "panel": "model n_firms n_obs estimate lower upper",
         "flows": "group n_obs increased unchanged decreased",

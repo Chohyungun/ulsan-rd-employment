@@ -47,6 +47,12 @@ Observed enrollment rose by 43 while entries exceeded exits by 41.
 
 ## Denominators
 
+The investment table counts all 244 intervals before conditioning on entries.
+The two groups contain 92 and 152 observations. Of those, 37 and 51 respectively
+show growth. `growth_gap` subtracts the latter rate from the former and takes
+the 2.5th and 97.5th percentiles of 9,999 draws. Each draw resamples firms with
+replacement and keeps their full histories together across both groups.
+
 `analyze_flows` counts rows with positive pension entries for the first three groups.
 The last group requires positive reported hires regardless of pension entries.
 The no-growth share includes unchanged and declining enrollment.

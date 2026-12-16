@@ -48,6 +48,7 @@ def test_aggregate_verification(capsys):
     ("name", "column", "message"),
     [
         ("contrasts", "estimate", "reconcile"),
+        ("investment", "with_entry", "Inconsistent"),
         ("flows", "unchanged", "sum"),
         ("reports", "reported_hires", "Inconsistent"),
         ("events", "lower", "confidence"),

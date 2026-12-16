@@ -57,6 +57,22 @@ def load_results(folder: Path) -> dict[str, pd.DataFrame]:
         pd.MultiIndex.from_product([PROGRAMS, BASELINES], names=["program", "baseline"]),
     )
     flows = _indexed(folder, "flows", "group", GROUPS)
+    investment = _indexed(folder, "investment", "group", GROUPS[:2])
+    _counts(investment, ["n_firms", "n_obs", "with_entry", "grew", "entry_and_growth"])
+    for group, row in investment.iterrows():
+        if not (
+            0 < row.n_firms <= row.n_obs
+            and row.with_entry == flows.at[group, "n_obs"] <= row.n_obs
+            and row.entry_and_growth == flows.at[group, "increased"] <= row.grew
+            and row.grew - row.entry_and_growth <= row.n_obs - row.with_entry
+        ):
+            raise ValueError("Inconsistent counts across investment and flow tables")
+    if (
+        not panel.loc[["pension_binary", "pension_continuous"], "n_obs"]
+        .eq(investment.n_obs.sum())
+        .all()
+    ):
+        raise ValueError("Investment groups do not cover the linked panel")
     totals = _indexed(folder, "totals", "group", ("expansion", "regional", "reported"))
     reports = pd.read_csv(folder / "reports.csv")
     if len(reports) != 1:
@@ -91,7 +107,13 @@ def load_results(folder: Path) -> dict[str, pd.DataFrame]:
         if not np.allclose(calculated, contrasts.loc[program, "estimate"], atol=2e-6, rtol=0):
             raise ValueError(f"{program}: annual estimates do not reconcile with award contrasts")
     return dict(
-        panel=panel, events=events, contrasts=contrasts, flows=flows, totals=totals, reports=reports
+        panel=panel,
+        events=events,
+        contrasts=contrasts,
+        flows=flows,
+        totals=totals,
+        reports=reports,
+        investment=investment,
     )
 
 
@@ -101,6 +123,10 @@ def findings(tables: dict[str, pd.DataFrame]) -> str:
         f"Survey: {int(panel.n_firms)} firms, {int(panel.n_obs)} firm-years",
         f"R&D coefficient {panel.estimate:+.4f}, 95% CI [{panel.lower:+.4f}, {panel.upper:+.4f}]",
     ]
+    for group, row in tables["investment"].iterrows():
+        lines.append(
+            f"{group}: enrollment increased in {row.grew}/{row.n_obs} ({row.grew / row.n_obs:.1%})"
+        )
     for program in PROGRAMS:
         a = tables["events"].loc[program, "estimate"] * 100
         gap = tables["contrasts"].loc[(program, "pre_mean")] * 100

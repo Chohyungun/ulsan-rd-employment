@@ -140,6 +140,61 @@ def _summarize(d: pd.DataFrame, groups: tuple[str, ...]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def investment_counts(data: pd.DataFrame) -> pd.DataFrame:
+    """Compare all investment intervals before conditioning on pension entries."""
+    frame = _prepare(data)
+    frame = frame[frame.group.isin(_GROUPS[:2])].copy()
+    if frame.duplicated(["unit", "year"]).any():
+        raise ValueError("An investment interval cannot belong to both groups")
+    frame["with_entry"] = frame.acquisitions.gt(0)
+    frame["grew"] = frame.change.gt(0)
+    frame["entry_and_growth"] = frame.with_entry & frame.grew
+    return frame.groupby("group", as_index=False).agg(
+        n_firms=("unit", "nunique"),
+        n_obs=("unit", "size"),
+        with_entry=("with_entry", "sum"),
+        grew=("grew", "sum"),
+        entry_and_growth=("entry_and_growth", "sum"),
+    )
+
+
+def growth_gap(data: pd.DataFrame, *, draws: int = 9999, seed: int = 20261213) -> pd.DataFrame:
+    """Unadjusted growth probability gap with a paired firm-cluster bootstrap."""
+    if draws < 1:
+        raise ValueError("Expected positive bootstrap draws")
+    counts = investment_counts(data).set_index("group")
+    if set(counts.index) != set(_GROUPS[:2]):
+        raise ValueError("Both investment groups are required")
+    d = _prepare(data)
+    d = d[d.group.isin(_GROUPS[:2])].copy()
+    d["grew"] = d.change.gt(0).astype(int)
+    cells = d.groupby(["unit", "group"]).grew.agg(["sum", "size"]).unstack(fill_value=0)
+    # The same company may increase and decrease investment in different years.
+    # Assign its entire history one multiplicity per draw.
+    units = len(cells)
+    rng = np.random.default_rng(seed)
+    weights = rng.multinomial(units, np.full(units, 1 / units), size=draws)
+    numerator = weights @ cells["sum"][list(_GROUPS[:2])].to_numpy()
+    denom = weights @ cells["size"][list(_GROUPS[:2])].to_numpy()
+    valid = (denom > 0).all(axis=1)
+    if not valid.any():
+        raise ValueError("No paired draws")
+    rates = numerator[valid] / denom[valid]
+    lo, hi = np.quantile(rates[:, 0] - rates[:, 1], [0.025, 0.975])
+    full = counts.grew / counts.n_obs
+    return pd.DataFrame(
+        [
+            dict(
+                gap=full.expansion - full.nonexpansion,
+                lower=lo,
+                upper=hi,
+                n_firms=units,
+                valid_draws=int(valid.sum()),
+            )
+        ]
+    )
+
+
 def analyze_flows(data: pd.DataFrame) -> pd.DataFrame:
     """Figure 2. Condition on positive entries or, for reports, positive hires."""
     d = _prepare(data)

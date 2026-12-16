@@ -1,11 +1,18 @@
 """Input validation and optional replication against the linked study extract."""
 
 import os
+from pathlib import Path
 
 import pandas as pd
 import pytest
 
-from ulsan_rd.flows import analyze_flows, annualize_flows, flow_totals, reported_rank_check
+from ulsan_rd.flows import (
+    analyze_flows,
+    annualize_flows,
+    flow_totals,
+    investment_counts,
+    reported_rank_check,
+)
 
 
 def test_missing_endpoints_are_rejected():
@@ -24,6 +31,11 @@ def linked_panel():
     if not path:
         pytest.skip("Set ULSAN_RD_FLOWS_CSV to run the linked-sample checks")
     return pd.read_csv(path, dtype={"unit": str})
+
+
+def test_all_intervals_before_conditioning(linked_panel):
+    reference = pd.read_csv(Path(__file__).resolve().parents[1] / "results" / "investment.csv")
+    pd.testing.assert_frame_equal(investment_counts(linked_panel), reference, check_dtype=False)
 
 
 def test_figure_2(linked_panel):
