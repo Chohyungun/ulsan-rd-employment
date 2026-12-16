@@ -1,0 +1,7 @@
+program,baseline,estimate,lower,upper
+national,pre_mean,-0.04024,-0.089847,0.009368
+national,previous,-0.007731,-0.06607,0.050608
+national,trend,0.014085,-0.063866,0.092036
+regional,pre_mean,0.003815,-0.049579,0.05721
+regional,previous,-0.00694,-0.069678,0.055798
+regional,trend,-0.022197,-0.111743,0.067348

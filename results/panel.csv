@@ -1,0 +1,4 @@
+model,n_firms,n_obs,estimate,lower,upper
+survey_continuous,170,671,0.008241,-0.010335,0.026817
+pension_continuous,82,244,0.0053,-0.011387,0.021987
+pension_binary,82,244,0.041114,-0.052571,0.134799
