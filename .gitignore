@@ -25,6 +25,8 @@
 *.svg
 !docs/media/events.png
 !docs/media/flows.png
+!docs/media/poster.pdf
+!docs/media/poster.png
 !results/contrasts.csv
 !results/events.csv
 !results/flows.csv

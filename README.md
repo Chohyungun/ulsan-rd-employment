@@ -4,7 +4,14 @@
 
 일부 지역 지원사업은 신규 채용 인원을 고용 성과로 집계한다. 퇴사자가 남긴 빈자리를 채워도 채용 실적은 늘어난다. 그렇다면 채용 실적을 보고한 기업의 전체 인원도 늘었을까? 57개사가 신규고용을 보고한 74건을 국민연금 기록과 대조하니 **32건(43.2%)에서 연말 가입자 수가 늘지 않았다.** 전년과 같은 경우가 10건, 감소한 경우가 22건이었다.
 
-[분석 결과](docs/results.md) · [수집·정제](docs/preparation.md) · [추가 실험](docs/experiments.md) · [실행 방법](docs/replication.md)
+[포스터 원본 (A0 PDF)](docs/media/poster.pdf) · [분석 결과](docs/results.md) · [수집·정제](docs/preparation.md) · [추가 실험](docs/experiments.md) · [실행 방법](docs/replication.md)
+
+## 학술대회 포스터
+
+2026 한국정책분석평가학회 동계학술대회<br>
+조현건(울산과학기술원) · 이유민(울산대학교)
+
+[![R&D 투자 확대는 기업의 고용 증가로 이어지는가? 울산 디지털기업 종단자료 분석과 지역산업정책에 대한 시사점](docs/media/poster.png)](docs/media/poster.pdf)
 
 ## 연구개발비와 이듬해 고용
 
